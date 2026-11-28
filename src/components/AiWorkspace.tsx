@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { 
   Sparkles, Upload, Send, MessageSquare, FileText, Bot, User, 
-  HelpCircle, BookOpen, Globe, CheckCircle, RefreshCw, Copy, Check, Key 
+  HelpCircle, BookOpen, Globe, CheckCircle, RefreshCw, Copy, Check, Key, AlertCircle 
 } from 'lucide-react';
 import { AiChatMessage } from '../types';
 import confetti from 'canvas-confetti';
@@ -21,9 +21,10 @@ export const AiWorkspace: React.FC = () => {
   const [promptInput, setPromptInput] = useState('');
   const [apiKeyInput, setApiKeyInput] = useState(() => localStorage.getItem('pdf_bloom_gemini_key') || '');
   const [messages, setMessages] = useState<AiChatMessage[]>([
-    { id: '1', sender: 'ai', text: 'Hello! I am PDF Bloom AI. Upload a document or paste text above, then choose an AI feature to summarize, chat, or generate quizzes instantly.', timestamp: Date.now() }
+    { id: '1', sender: 'ai', text: 'Hello! I am PDF Bloom AI. Enter your Gemini API key above, upload a document or paste text, then choose an AI feature to summarize, chat, or generate quizzes instantly.', timestamp: Date.now() }
   ]);
   const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -41,6 +42,9 @@ export const AiWorkspace: React.FC = () => {
   const handleApiKeyChange = (val: string) => {
     setApiKeyInput(val);
     localStorage.setItem('pdf_bloom_gemini_key', val);
+    if (val.trim()) {
+      setApiError(null);
+    }
   };
 
   const handleRunAiAction = async (actionType?: 'summarize' | 'chat' | 'keypoints' | 'explain' | 'quiz' | 'translate') => {
@@ -50,6 +54,7 @@ export const AiWorkspace: React.FC = () => {
     if (action === 'chat' && !promptInput.trim()) return;
 
     setLoading(true);
+    setApiError(null);
     const userMsgText = promptInput.trim() || `Run AI ${action} on uploaded document.`;
     
     if (action === 'chat') {
@@ -61,6 +66,11 @@ export const AiWorkspace: React.FC = () => {
     }
 
     try {
+      const trimmedKey = apiKeyInput.trim();
+      if (!trimmedKey) {
+        throw new Error('Please enter your Gemini API key in the configuration bar above to process AI requests.');
+      }
+
       const response = await fetch('/api/ai/process', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -69,13 +79,13 @@ export const AiWorkspace: React.FC = () => {
           text: textContext,
           prompt: userMsgText,
           targetLanguage,
-          apiKey: apiKeyInput.trim() || undefined
+          apiKey: trimmedKey
         })
       });
 
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'AI processing failed.');
+        throw new Error(data.error || 'AI processing request failed.');
       }
 
       setMessages(prev => [
@@ -84,9 +94,11 @@ export const AiWorkspace: React.FC = () => {
       ]);
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
     } catch (err: any) {
+      const errorMsg = err.message || 'Failed to connect to Gemini AI service. Please verify your API key.';
+      setApiError(errorMsg);
       setMessages(prev => [
         ...prev,
-        { id: (Date.now() + 1).toString(), sender: 'ai', text: `Error: ${err.message || 'Please provide a valid Gemini API key.'}`, timestamp: Date.now() }
+        { id: (Date.now() + 1).toString(), sender: 'ai', text: `⚠️ Error: ${errorMsg}`, timestamp: Date.now() }
       ]);
     } finally {
       setLoading(false);
@@ -114,20 +126,28 @@ export const AiWorkspace: React.FC = () => {
       </div>
 
       {/* API Key Config Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center space-x-3 w-full sm:w-auto">
-          <Key className="w-5 h-5 text-purple-600 shrink-0" />
-          <div className="w-full sm:w-96">
-            <input
-              type="password"
-              value={apiKeyInput}
-              onChange={(e) => handleApiKeyChange(e.target.value)}
-              placeholder="Enter Gemini API Key (optional if server env is set)"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-purple-600"
-            />
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center space-x-3 w-full sm:w-auto">
+            <Key className="w-5 h-5 text-purple-600 shrink-0" />
+            <div className="w-full sm:w-96">
+              <input
+                type="password"
+                value={apiKeyInput}
+                onChange={(e) => handleApiKeyChange(e.target.value)}
+                placeholder="Enter Gemini API Key (Required for AI actions)"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-purple-600"
+              />
+            </div>
           </div>
+          <span className="text-xs text-slate-500">Your API key is stored securely in browser local storage.</span>
         </div>
-        <span className="text-xs text-slate-500">Your API key is stored securely in browser local storage.</span>
+        {apiError && (
+          <div className="flex items-center space-x-2 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+            <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+            <span>{apiError}</span>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -142,7 +162,7 @@ export const AiWorkspace: React.FC = () => {
               <span>1. Upload Document for AI</span>
             </h3>
 
-            <div className="border-2 border-dashed border-purple-200 rounded-xl p-6 text-center bg-purple-50/30 hover:bg-purple-50/60 transition-all relative">
+            <div className="border-2 border-dashed border-purple-200 rounded-xl p-6 text-center bg-purple-50/30 hover:bg-purple-650/60 transition-all relative">
               <input
                 type="file"
                 onChange={handleFileUpload}
@@ -167,32 +187,36 @@ export const AiWorkspace: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2.5">
               <button
+                disabled={loading}
                 onClick={() => { setActiveAiTool('summarize'); handleRunAiAction('summarize'); }}
-                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all ${
+                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all disabled:opacity-50 ${
                   activeAiTool === 'summarize' ? 'bg-purple-700 text-white border-purple-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 📝 AI Summarizer
               </button>
               <button
+                disabled={loading}
                 onClick={() => { setActiveAiTool('keypoints'); handleRunAiAction('keypoints'); }}
-                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all ${
+                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all disabled:opacity-50 ${
                   activeAiTool === 'keypoints' ? 'bg-purple-700 text-white border-purple-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 ⚡ Key Takeaways
               </button>
               <button
+                disabled={loading}
                 onClick={() => { setActiveAiTool('explain'); handleRunAiAction('explain'); }}
-                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all ${
+                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all disabled:opacity-50 ${
                   activeAiTool === 'explain' ? 'bg-purple-700 text-white border-purple-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 🧠 Chapter Explainer
               </button>
               <button
+                disabled={loading}
                 onClick={() => { setActiveAiTool('quiz'); handleRunAiAction('quiz'); }}
-                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all ${
+                className={`p-3 rounded-xl border text-left text-xs font-bold transition-all disabled:opacity-50 ${
                   activeAiTool === 'quiz' ? 'bg-purple-700 text-white border-purple-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -204,9 +228,10 @@ export const AiWorkspace: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1 uppercase">Translate Document To</label>
               <div className="flex space-x-2">
                 <select
+                  disabled={loading}
                   value={targetLanguage}
                   onChange={(e) => setTargetLanguage(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 outline-none"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 outline-none disabled:opacity-50"
                 >
                   <option value="Spanish">Spanish</option>
                   <option value="French">French</option>
@@ -215,8 +240,9 @@ export const AiWorkspace: React.FC = () => {
                   <option value="Bengali">Bengali</option>
                 </select>
                 <button
+                  disabled={loading}
                   onClick={() => { setActiveAiTool('translate'); handleRunAiAction('translate'); }}
-                  className="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-semibold hover:bg-purple-800 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-semibold hover:bg-purple-800 transition-colors disabled:opacity-50"
                 >
                   Translate
                 </button>
@@ -277,7 +303,7 @@ export const AiWorkspace: React.FC = () => {
                 </div>
                 <div className="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm text-slate-500 flex items-center space-x-2">
                   <RefreshCw className="w-4 h-4 animate-spin text-purple-600" />
-                  <span>AI is analyzing document...</span>
+                  <span>Gemini AI is analyzing document...</span>
                 </div>
               </div>
             )}
@@ -291,10 +317,11 @@ export const AiWorkspace: React.FC = () => {
             >
               <input
                 type="text"
+                disabled={loading}
                 value={promptInput}
                 onChange={(e) => setPromptInput(e.target.value)}
                 placeholder="Ask any question about your document..."
-                className="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-600 focus:border-purple-600 text-sm text-slate-900 outline-none"
+                className="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-600 focus:border-purple-600 text-sm text-slate-900 outline-none disabled:opacity-50"
               />
               <button
                 type="submit"
