@@ -114,6 +114,17 @@ async function startServer() {
     }
   });
 
+  // Sitemap and Robots routes
+  app.get('/sitemap.xml', (req, res) => {
+    res.setHeader('Content-Type', 'application/xml');
+    res.sendFile(path.resolve(__dirname, 'public/sitemap.xml'));
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.sendFile(path.resolve(__dirname, 'public/robots.txt'));
+  });
+
   // Create Vite server in middleware mode
   const vite = await createViteServer({
     server: { middlewareMode: true },

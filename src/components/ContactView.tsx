@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { Mail, MessageSquare, Send, CheckCircle, User, AlertCircle, RefreshCw } from 'lucide-react';
+import { Mail, MessageSquare, Send, CheckCircle, User, AlertCircle, RefreshCw, ExternalLink } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AdBanner } from './AdBanner';
 
@@ -27,6 +27,11 @@ export const ContactView: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, message })
       });
+
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error('Server response was not JSON. Please email us directly at janarohan820@gmail.com');
+      }
 
       const data = await response.json();
       if (!response.ok) {
@@ -55,8 +60,18 @@ export const ContactView: React.FC = () => {
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Contact PDF Bloom</h1>
           <p className="text-slate-600 text-sm">
-            All inquiries and messages are forwarded directly to our support inbox at <strong className="text-purple-700">janarohan820@gmail.com</strong>
+            All messages are delivered directly to <strong className="text-purple-700">janarohan820@gmail.com</strong>
           </p>
+          <div className="pt-2">
+            <a
+              href="mailto:janarohan820@gmail.com"
+              className="inline-flex items-center space-x-2 text-xs font-semibold text-purple-700 hover:text-purple-800 bg-purple-50 px-4 py-2 rounded-xl border border-purple-200 transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              <span>Direct Email: janarohan820@gmail.com</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
         {error && (
@@ -73,14 +88,22 @@ export const ContactView: React.FC = () => {
             </div>
             <h3 className="text-2xl font-bold text-slate-900">Message Delivered Successfully!</h3>
             <p className="text-sm text-slate-600">
-              Your message has been sent to <strong className="text-slate-900">janarohan820@gmail.com</strong>. We will reply within 2 hours.
+              Your message has been logged and sent to <strong className="text-slate-900">janarohan820@gmail.com</strong>. We will reply within 2 hours.
             </p>
-            <button
-              onClick={() => { setSubmitted(false); setName(''); setEmail(''); setMessage(''); }}
-              className="px-6 py-2.5 rounded-xl bg-purple-700 text-white font-semibold text-sm hover:bg-purple-800 transition-colors"
-            >
-              Send Another Message
-            </button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => { setSubmitted(false); setName(''); setEmail(''); setMessage(''); }}
+                className="px-6 py-2.5 rounded-xl bg-purple-700 text-white font-semibold text-sm hover:bg-purple-800 transition-colors"
+              >
+                Send Another Message
+              </button>
+              <a
+                href="mailto:janarohan820@gmail.com"
+                className="px-6 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors"
+              >
+                Open Mail App
+              </a>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
