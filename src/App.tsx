@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { SEO } from './components/SEO';
 import { HomeView } from './components/HomeView';
 import { AllToolsView } from './components/AllToolsView';
 import { ToolWorkspace } from './components/ToolWorkspace';
@@ -103,8 +104,91 @@ export default function App() {
     setActiveTab('tool-detail');
   };
 
+  // Determine current SEO metadata based on activeTab
+  const getSeoProps = () => {
+    if (activeTab === 'home') {
+      return {
+        title: 'PDF BLOOM – Free Online PDF Tools & PDF Converter',
+        description: 'Explore PDF BLOOM (PDFBLOOM), your online workspace for free PDF tools. Convert PDF files, merge PDF documents, and compress PDF online effortlessly.',
+        path: '/'
+      };
+    }
+    if (activeTab === 'tools') {
+      return {
+        title: 'Free Online PDF Tools – Convert, Merge & Compress | PDF BLOOM',
+        description: 'Access 40+ free online PDF tools on PDFBLOOM. Convert PDF to Word, merge PDF files, compress PDF online, and edit documents instantly.',
+        path: '/tools'
+      };
+    }
+    if (activeTab === 'tool-detail' && selectedTool) {
+      return {
+        title: `${selectedTool.name} Online – Free PDF Tool | PDF BLOOM`,
+        description: selectedTool.description || `Use PDF Bloom's free online ${selectedTool.name} tool. Fast, secure, and no installation required.`,
+        path: `/tools/${selectedTool.id}`
+      };
+    }
+    if (activeTab === 'ai-tools') {
+      return {
+        title: 'AI PDF Tools & Document Assistant | PDF BLOOM',
+        description: 'Chat with PDF, summarize documents, generate quizzes, and extract key insights using advanced Gemini AI on PDFBLOOM.',
+        path: '/ai-tools'
+      };
+    }
+    if (activeTab === 'image-studio') {
+      return {
+        title: 'AI Image Studio & Asset Generator | PDF BLOOM',
+        description: 'Create and edit professional document illustrations, icons, and hero graphics using AI text prompts on PDF BLOOM.',
+        path: '/image-studio'
+      };
+    }
+    if (activeTab === 'game') {
+      return {
+        title: 'PDF Document Match Challenge Game | PDF BLOOM',
+        description: 'Enjoy a fun interactive PDF document memory and matching game on PDF BLOOM during your document productivity break.',
+        path: '/game'
+      };
+    }
+    if (activeTab === 'pricing') {
+      return {
+        title: '100% Free PDF Tools & Pricing | PDF BLOOM',
+        description: 'Enjoy unlimited access to all PDF tools and AI features 100% free, forever on PDF BLOOM.',
+        path: '/pricing'
+      };
+    }
+    if (activeTab === 'blog') {
+      return {
+        title: 'PDF Tutorials, Tips & SEO Guides | PDF BLOOM Blog',
+        description: 'Read expert guides on how to convert PDF to Word online for free, compress PDF files, and master document productivity.',
+        path: '/blog'
+      };
+    }
+    if (activeTab === 'about') {
+      return {
+        title: 'About PDF BLOOM – Online PDF Tools Platform',
+        description: 'Learn about PDF BLOOM (PDFBLOOM), the all-in-one secure workspace for document conversion, editing, and AI intelligence.',
+        path: '/about'
+      };
+    }
+    if (activeTab === 'contact') {
+      return {
+        title: 'Contact PDF BLOOM – Support & Inquiries',
+        description: 'Contact PDF BLOOM support team for help, feedback, or inquiries at janarohan820@gmail.com.',
+        path: '/contact'
+      };
+    }
+    return {
+      title: 'PDF BLOOM – Free Online PDF Tools & PDF Converter',
+      description: 'Every PDF Tool. One Powerful Workspace.',
+      path: '/'
+    };
+  };
+
+  const seo = getSeoProps();
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#172033]">
+      <SEO title={seo.title} description={seo.description} path={seo.path} />
+      
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
