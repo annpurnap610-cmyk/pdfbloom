@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   FileText, Upload, Download, ArrowLeft, CheckCircle, AlertCircle, 
   RefreshCw, Sparkles, Shield, Lock, Unlock, Scissors, Layers, Minimize2, 
-  FileSearch, Check, Eye, FileImage
+  FileSearch, Check, Eye, FileImage, HelpCircle
 } from 'lucide-react';
 import { PdfTool } from '../types';
 import { PDFDocument, rgb } from 'pdf-lib';
@@ -38,6 +38,44 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [extractedText, setExtractedText] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+
+  // Dynamic SEO Title & Meta Description per Tool
+  useEffect(() => {
+    let seoTitle = `${tool.name} Online – Free PDF Tool | PDF BLOOM`;
+    let metaDesc = tool.description || `Use PDF Bloom's free online ${tool.name} tool. Fast, secure, and no installation required.`;
+    
+    if (tool.id === 'pdf-to-word') {
+      seoTitle = 'PDF to Word Converter – Convert PDF to DOCX Free | PDF BLOOM';
+      metaDesc = 'Convert PDF documents to editable Microsoft Word (.docx) files online for free. Fast, accurate, and preserves layout.';
+    } else if (tool.id === 'word-to-pdf') {
+      seoTitle = 'Word to PDF Converter – Convert DOCX to PDF Online | PDF BLOOM';
+      metaDesc = 'Transform Word DOCX documents into clean, professional PDF files instantly online for free.';
+    } else if (tool.id === 'merge-pdf') {
+      seoTitle = 'Merge PDF Online – Combine PDF Files Free | PDF BLOOM';
+      metaDesc = 'Combine multiple PDF documents into a single unified file in seconds with PDF Bloom online merge tool.';
+    } else if (tool.id === 'split-pdf') {
+      seoTitle = 'Split PDF Online – Separate PDF Pages Free | PDF BLOOM';
+      metaDesc = 'Extract specific pages or separate large PDF documents into individual files quickly and securely.';
+    } else if (tool.id === 'compress-pdf') {
+      seoTitle = 'Compress PDF Online – Reduce PDF File Size | PDF BLOOM';
+      metaDesc = 'Discover expert methods to compress PDF files online without losing visual clarity. Reduce file sizes for email and web sharing.';
+    } else if (tool.id === 'pdf-to-jpg') {
+      seoTitle = 'PDF to JPG Converter – Extract PDF Pages to Images | PDF BLOOM';
+      metaDesc = 'Extract every page of your PDF document into high-resolution JPG image files online for free.';
+    } else if (tool.id === 'jpg-to-pdf') {
+      seoTitle = 'JPG to PDF Converter – Combine Photos to PDF | PDF BLOOM';
+      metaDesc = 'Combine multiple JPG or PNG photos into a single professional PDF document in seconds.';
+    } else if (tool.id === 'edit-pdf') {
+      seoTitle = 'Free Online PDF Editor – Edit PDFs in Browser | PDF BLOOM';
+      metaDesc = 'Add text, annotations, highlights, and electronic signatures directly onto your PDF documents online for free.';
+    }
+
+    document.title = seoTitle;
+    const metaDescTag = document.querySelector('meta[name="description"]');
+    if (metaDescTag) {
+      metaDescTag.setAttribute('content', metaDesc);
+    }
+  }, [tool]);
 
   useEffect(() => {
     if (selectedFile) {
@@ -132,7 +170,6 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
       return;
     }
 
-    // Run convert ad script as requested when convert PDF is clicked
     try {
       const convertAdScript = document.createElement('script');
       convertAdScript.setAttribute('data-cfasync', 'false');
@@ -268,7 +305,7 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
               </span>
             )}
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{tool.name}</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">{tool.name}</h1>
           <p className="text-slate-600 text-base max-w-xl">{tool.description}</p>
         </div>
       </div>
@@ -478,6 +515,34 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
           </div>
         )}
 
+      </div>
+
+      {/* SEO Explanatory Content & FAQs for Tool */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-xs space-y-6">
+        <h2 className="text-2xl font-extrabold text-slate-900">About PDF Bloom's {tool.name} Utility</h2>
+        <p className="text-slate-600 text-sm leading-relaxed">
+          {tool.description} PDF Bloom provides lightning-fast, secure, browser-based document processing without requiring heavy desktop software installations.
+        </p>
+
+        <h3 className="text-lg font-bold text-slate-900 pt-4">How to Use {tool.name}</h3>
+        <ol className="list-decimal pl-5 space-y-2 text-sm text-slate-600">
+          <li>Upload your source document via drag-and-drop or file browsing.</li>
+          <li>Preview your document instantly in real-time.</li>
+          <li>Click <strong className="text-slate-900">Convert / Process Now</strong> to execute secure conversion.</li>
+          <li>Download your finalized file securely to your device.</li>
+        </ol>
+
+        <h3 className="text-lg font-bold text-slate-900 pt-4">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-sm">
+          <div>
+            <p className="font-semibold text-slate-900">Is this tool free to use?</p>
+            <p className="text-slate-600 text-xs mt-0.5">Yes, PDF Bloom offers 100% free access to all essential PDF converters and tools.</p>
+          </div>
+          <div>
+            <p className="font-semibold text-slate-900">Are my files secure and private?</p>
+            <p className="text-slate-600 text-xs mt-0.5">All files are processed in isolated secure containers and automatically purged within 24 hours.</p>
+          </div>
+        </div>
       </div>
 
     </div>
