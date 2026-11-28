@@ -155,7 +155,7 @@ export default function App() {
         )}
 
         {activeTab === 'blog' && (
-          <BlogView />
+          <BlogView setActiveTab={setActiveTab} />
         )}
 
         {activeTab === 'about' && (
