@@ -13,33 +13,34 @@ dotenv.config();
 
 async function startServer() {
   const app = express();
-  const PORT = process.env.PORT || 3000;
+  const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-  // Initialize Gemini AI client if API key exists
-  const apiKey = process.env.GEMINI_API_KEY;
-  const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
-
   // Health check
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', aiConfigured: !!ai });
+    const hasKey = !!process.env.GEMINI_API_KEY;
+    res.json({ status: 'ok', aiConfigured: hasKey });
   });
 
-  // AI Document Endpoint
+  // AI Document Endpoint with dynamic API key support
   app.post('/api/ai/process', async (req, res) => {
     try {
-      const { action, text, prompt, targetLanguage } = req.body;
-      if (!ai) {
+      const { action, text, prompt, targetLanguage, apiKey: reqApiKey } = req.body;
+      const effectiveApiKey = reqApiKey || process.env.GEMINI_API_KEY;
+
+      if (!effectiveApiKey) {
         return res.status(400).json({ 
-          error: 'Gemini API key not configured. Please configure GEMINI_API_KEY in secrets.' 
+          error: 'Gemini API key not configured. Please provide your API key in the AI Studio settings or configure GEMINI_API_KEY.' 
         });
       }
 
       if (!text && !prompt) {
         return res.status(400).json({ error: 'Document text or prompt is required.' });
       }
+
+      const ai = new GoogleGenAI({ apiKey: effectiveApiKey });
 
       let systemInstruction = 'You are PDF Bloom AI, an expert document intelligence and research assistant. Provide accurate, professional, structured, and clear outputs.';
       let userMessage = '';
@@ -70,16 +71,32 @@ async function startServer() {
           break;
       }
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: userMessage,
-        config: {
-          systemInstruction,
-          temperature: 0.3,
-        }
-      });
+      // Try gemini-3.8-flash, fallback to gemini-2.5-flash if needed
+      let responseText = '';
+      try {
+        const response = await ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents: userMessage,
+          config: {
+            systemInstruction,
+            temperature: 0.3,
+          }
+        });
+        responseText = response.text || '';
+      } catch (primaryErr) {
+        console.warn('Primary model failed, trying fallback model...', primaryErr);
+        const fallbackResponse = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: userMessage,
+          config: {
+            systemInstruction,
+            temperature: 0.3,
+          }
+        });
+        responseText = fallbackResponse.text || '';
+      }
 
-      res.json({ result: response.text });
+      res.json({ result: responseText });
     } catch (error: any) {
       console.error('AI Processing Error:', error);
       res.status(500).json({ error: error.message || 'Failed to process document with AI.' });
@@ -94,7 +111,7 @@ async function startServer() {
 
   app.use(vite.middlewares);
 
-  app.listen(Number(PORT), '0.0.0.0', () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }

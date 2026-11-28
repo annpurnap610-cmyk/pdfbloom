@@ -37,6 +37,7 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
   const [outputFileName, setOutputFileName] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [extractedText, setExtractedText] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     if (selectedFile) {
@@ -50,8 +51,19 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
     }
   }, [selectedFile]);
 
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       setSelectedFile(e.dataTransfer.files[0]);
       setOutputUrl(null);
@@ -276,9 +288,14 @@ export const ToolWorkspace: React.FC<ToolWorkspaceProps> = ({
             
             {/* File Upload Zone */}
             <div
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
               onDrop={handleFileDrop}
-              className="border-2 border-dashed border-purple-300 rounded-2xl p-10 text-center bg-purple-50/40 hover:bg-purple-50 transition-all cursor-pointer relative"
+              className={`border-2 border-dashed rounded-3xl p-12 text-center transition-all cursor-pointer relative ${
+                isDragging
+                  ? 'border-purple-600 bg-purple-100 scale-102 shadow-xl ring-4 ring-purple-400/20'
+                  : 'border-purple-300 bg-purple-50/40 hover:bg-purple-50 hover:border-purple-500 shadow-xs'
+              }`}
             >
               <input
                 type="file"

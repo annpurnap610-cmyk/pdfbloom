@@ -10,6 +10,8 @@ import { HomeView } from './components/HomeView';
 import { AllToolsView } from './components/AllToolsView';
 import { ToolWorkspace } from './components/ToolWorkspace';
 import { AiWorkspace } from './components/AiWorkspace';
+import { ImageStudioView } from './components/ImageStudioView';
+import { GameView } from './components/GameView';
 import { PricingModal } from './components/PricingModal';
 import { BlogView } from './components/BlogView';
 import { LegalView } from './components/LegalView';
@@ -136,6 +138,14 @@ export default function App() {
 
         {activeTab === 'ai-tools' && (
           <AiWorkspace />
+        )}
+
+        {activeTab === 'image-studio' && (
+          <ImageStudioView />
+        )}
+
+        {activeTab === 'game' && (
+          <GameView />
         )}
 
         {activeTab === 'pricing' && (

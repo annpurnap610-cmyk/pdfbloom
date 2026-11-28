@@ -6,10 +6,12 @@
 import React, { useState } from 'react';
 import { 
   Sparkles, Upload, Send, MessageSquare, FileText, Bot, User, 
-  HelpCircle, BookOpen, Globe, CheckCircle, RefreshCw, Copy, Check 
+  HelpCircle, BookOpen, Globe, CheckCircle, RefreshCw, Copy, Check, Key 
 } from 'lucide-react';
 import { AiChatMessage } from '../types';
 import confetti from 'canvas-confetti';
+import { AdBanner } from './AdBanner';
+import { NativeBanner } from './NativeBanner';
 
 export const AiWorkspace: React.FC = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -17,17 +19,16 @@ export const AiWorkspace: React.FC = () => {
   const [activeAiTool, setActiveAiTool] = useState<'summarize' | 'chat' | 'keypoints' | 'explain' | 'quiz' | 'translate'>('summarize');
   const [targetLanguage, setTargetLanguage] = useState('Spanish');
   const [promptInput, setPromptInput] = useState('');
+  const [apiKeyInput, setApiKeyInput] = useState(() => localStorage.getItem('pdf_bloom_gemini_key') || '');
   const [messages, setMessages] = useState<AiChatMessage[]>([
     { id: '1', sender: 'ai', text: 'Hello! I am PDF Bloom AI. Upload a document or paste text above, then choose an AI feature to summarize, chat, or generate quizzes instantly.', timestamp: Date.now() }
   ]);
   const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setSelectedFile(file);
-      // Read text or mock document content
       const textSample = `Document: ${file.name} (${(file.size/1024).toFixed(1)} KB)\nThis document contains professional research, business data, and key analytical frameworks regarding modern digital transformation, document security, and cloud architecture.`;
       setDocumentText(textSample);
       setMessages(prev => [
@@ -35,6 +36,11 @@ export const AiWorkspace: React.FC = () => {
         { id: Date.now().toString(), sender: 'ai', text: `Successfully loaded "${file.name}". You can now run AI Summarizer, Chat, or Key Points extraction.`, timestamp: Date.now() }
       ]);
     }
+  };
+
+  const handleApiKeyChange = (val: string) => {
+    setApiKeyInput(val);
+    localStorage.setItem('pdf_bloom_gemini_key', val);
   };
 
   const handleRunAiAction = async (actionType?: 'summarize' | 'chat' | 'keypoints' | 'explain' | 'quiz' | 'translate') => {
@@ -62,7 +68,8 @@ export const AiWorkspace: React.FC = () => {
           action,
           text: textContext,
           prompt: userMsgText,
-          targetLanguage
+          targetLanguage,
+          apiKey: apiKeyInput.trim() || undefined
         })
       });
 
@@ -79,7 +86,7 @@ export const AiWorkspace: React.FC = () => {
     } catch (err: any) {
       setMessages(prev => [
         ...prev,
-        { id: (Date.now() + 1).toString(), sender: 'ai', text: `Error: ${err.message || 'Make sure GEMINI_API_KEY is configured in AI Studio Secrets.'}`, timestamp: Date.now() }
+        { id: (Date.now() + 1).toString(), sender: 'ai', text: `Error: ${err.message || 'Please provide a valid Gemini API key.'}`, timestamp: Date.now() }
       ]);
     } finally {
       setLoading(false);
@@ -89,6 +96,8 @@ export const AiWorkspace: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-in fade-in duration-300">
       
+      <AdBanner />
+
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-800 via-violet-700 to-indigo-800 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -102,6 +111,23 @@ export const AiWorkspace: React.FC = () => {
             Upload any PDF or report and chat, summarize, translate, or generate quizzes instantly with advanced AI.
           </p>
         </div>
+      </div>
+
+      {/* API Key Config Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center space-x-3 w-full sm:w-auto">
+          <Key className="w-5 h-5 text-purple-600 shrink-0" />
+          <div className="w-full sm:w-96">
+            <input
+              type="password"
+              value={apiKeyInput}
+              onChange={(e) => handleApiKeyChange(e.target.value)}
+              placeholder="Enter Gemini API Key (optional if server env is set)"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-purple-600"
+            />
+          </div>
+        </div>
+        <span className="text-xs text-slate-500">Your API key is stored securely in browser local storage.</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -129,6 +155,8 @@ export const AiWorkspace: React.FC = () => {
               <p className="text-xs text-slate-500 mt-1">PDF, TXT, DOCX supported</p>
             </div>
           </div>
+
+          <NativeBanner />
 
           {/* AI Quick Actions */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
@@ -210,7 +238,7 @@ export const AiWorkspace: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">PDF Bloom AI Assistant</h3>
-                <p className="text-xs text-slate-500">Powered by Gemini 2.5 Flash</p>
+                <p className="text-xs text-slate-500">Powered by Gemini AI</p>
               </div>
             </div>
             <button

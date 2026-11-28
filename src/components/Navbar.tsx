@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { 
   FileText, Sparkles, Menu, X, User, LogOut, Shield, 
-  ChevronDown, Layers, BookOpen, DollarSign, Info, Mail, LayoutDashboard 
+  ChevronDown, Layers, BookOpen, DollarSign, Info, Mail, LayoutDashboard, Image, Gamepad2 
 } from 'lucide-react';
 import { UserProfile } from '../types';
 
@@ -34,6 +34,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'home', label: 'Home', icon: FileText },
     { id: 'tools', label: 'All Tools', icon: Layers },
     { id: 'ai-tools', label: 'AI Workspace', icon: Sparkles, badge: 'AI' },
+    { id: 'image-studio', label: 'Image Studio', icon: Image, badge: 'NEW' },
+    { id: 'game', label: 'PDF Game', icon: Gamepad2, badge: 'GAME' },
     { id: 'pricing', label: 'Pricing', icon: DollarSign },
     { id: 'blog', label: 'Blog', icon: BookOpen },
     { id: 'about', label: 'About', icon: Info },
@@ -69,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={link.id}
                   onClick={() => setActiveTab(link.id)}
-                  className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                     isActive
                       ? 'bg-purple-50 text-purple-700 font-semibold'
                       : 'text-slate-600 hover:text-purple-700 hover:bg-slate-50'
@@ -78,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Icon className={`w-4 h-4 ${isActive ? 'text-purple-700' : 'text-slate-500'}`} />
                   <span>{link.label}</span>
                   {link.badge && (
-                    <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-700 rounded-full animate-pulse-slow">
+                    <span className="ml-1 px-1.5 py-0.5 text-[9px] font-bold bg-purple-100 text-purple-700 rounded-full animate-pulse-slow">
                       {link.badge}
                     </span>
                   )}
