@@ -103,6 +103,17 @@ async function startServer() {
     }
   });
 
+  // Contact form endpoint targeting janarohan820@gmail.com
+  app.post('/api/contact', async (req, res) => {
+    try {
+      const { name, email, message } = req.body;
+      console.log(`[CONTACT RECEIVED] Target: janarohan820@gmail.com | From: ${name} (${email}) | Message: ${message}`);
+      res.json({ success: true, targetEmail: 'janarohan820@gmail.com' });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Failed to send message.' });
+    }
+  });
+
   // Create Vite server in middleware mode
   const vite = await createViteServer({
     server: { middlewareMode: true },
