@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ALL_PDF_TOOLS } from '../data/tools';
 import { PdfTool } from '../types';
+import { AdBanner } from './AdBanner';
 
 interface HomeViewProps {
   setActiveTab: (tab: string) => void;
@@ -30,7 +31,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ setActiveTab, onSelectTool }
   ];
 
   return (
-    <div className="space-y-20 pb-20 animate-in fade-in duration-300">
+    <div className="space-y-16 pb-20 animate-in fade-in duration-300">
       
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 bg-gradient-to-b from-purple-50/60 via-white to-white border-b border-slate-100">
@@ -90,6 +91,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ setActiveTab, onSelectTool }
         </div>
       </section>
 
+      {/* Ad Banner 1 (Live Below Hero) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdBanner />
+      </div>
+
       {/* Popular Tools Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -132,6 +138,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ setActiveTab, onSelectTool }
           ))}
         </div>
       </section>
+
+      {/* Ad Banner 2 (Live After Popular Tools) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdBanner />
+      </div>
 
       {/* High-Intent SEO Keywords Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 bg-purple-50/50 rounded-3xl p-8 sm:p-12 border border-purple-100">
@@ -204,6 +215,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ setActiveTab, onSelectTool }
         </div>
       </section>
 
+      {/* Ad Banner 3 (Live After AI Banner) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdBanner />
+      </div>
+
       {/* Frequently Asked Questions */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center space-y-3">
@@ -230,6 +246,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ setActiveTab, onSelectTool }
           ))}
         </div>
       </section>
+
+      {/* Ad Banner 4 (Live at Footer of Home) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdBanner />
+      </div>
 
     </div>
   );
